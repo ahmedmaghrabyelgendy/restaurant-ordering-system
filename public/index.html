@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مطعم لذّة — اطلب أونلاين</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">لذّة</span>
+      <div>
+        <h1>مطعم لذّة</h1>
+        <p>أكل مصري أصلي — توصيل خلال 30–45 دقيقة</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="syncBadge" class="sync-badge online" title="حالة الاتصال">متصل</span>
+      <button id="myOrdersBtn" class="btn ghost">طلباتي</button>
+      <button id="cartBtn" class="btn primary">السلة <span id="cartCount" class="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="ابحث عن طبق… (مثال: كشري)" aria-label="بحث في المنيو" />
+      <div id="categoryPills" class="pills"></div>
+    </div>
+
+    <p id="offlineNote" class="offline-note hidden">
+      أنت غير متصل الآن — السلة محفوظة على جهازك، وأي طلب هتعمله هيتبعت تلقائياً أول ما النت يرجع.
+    </p>
+
+    <section id="menu" class="menu"></section>
+
+    <section class="info-strip">
+      <div>توصيل <strong>25 ج</strong></div>
+      <div>توصيل مجاني للطلبات من <strong>300 ج</strong></div>
+      <div>كود خصم <strong>WELCOME10</strong> — خصم 10%</div>
+    </section>
+
+    <section id="myOrdersSection" class="my-orders hidden">
+      <h2>طلباتي</h2>
+      <div id="myOrdersList"></div>
+    </section>
+  </main>
+
+  <!-- Item customisation modal -->
+  <div id="itemModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" data-close="itemModal">×</button>
+      <img id="modalImg" alt="" />
+      <h3 id="modalName"></h3>
+      <p id="modalDesc" class="muted"></p>
+      <p class="price"><span id="modalPrice"></span> ج</p>
+      <label>الكمية
+        <div class="qty-row">
+          <button id="qtyMinus" type="button">−</button>
+          <span id="qtyValue">1</span>
+          <button id="qtyPlus" type="button">+</button>
+        </div>
+      </label>
+      <label>ملاحظات للمطبخ (اختياري)
+        <input id="itemNote" type="text" placeholder="مثال: بدون بصل" />
+      </label>
+      <button id="addToCartBtn" class="btn primary block">أضف إلى السلة</button>
+    </div>
+  </div>
+
+  <!-- Cart drawer -->
+  <aside id="cartDrawer" class="drawer hidden" aria-label="سلة المشتريات">
+    <div class="drawer-head">
+      <h2>السلة</h2>
+      <button class="modal-close" data-close="cartDrawer">×</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="promo-row">
+      <input id="promoInput" type="text" placeholder="كود الخصم" />
+      <button id="applyPromoBtn" class="btn ghost">تطبيق</button>
+    </div>
+    <p id="promoMsg" class="muted"></p>
+    <div class="totals">
+      <div><span>المجموع الفرعي</span><span id="subtotalEl">0 ج</span></div>
+      <div><span>الخصم</span><span id="discountEl">0 ج</span></div>
+      <div><span>التوصيل</span><span id="feeEl">25 ج</span></div>
+      <div class="grand"><span>الإجمالي</span><span id="totalEl">0 ج</span></div>
+    </div>
+    <button id="checkoutBtn" class="btn primary block">إتمام الطلب</button>
+    <p id="outboxNote" class="muted hidden"></p>
+  </aside>
+
+  <!-- Checkout modal -->
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" data-close="checkoutModal">×</button>
+      <h3>إتمام الطلب</h3>
+      <form id="checkoutForm">
+        <label>الاسم <input name="customer_name" required minlength="2" placeholder="اسمك" /></label>
+        <label>رقم الموبايل <input name="customer_phone" required inputmode="tel" placeholder="01xxxxxxxxx" /></label>
+        <label>عنوان التوصيل <textarea name="delivery_address" required minlength="5" placeholder="الشارع، رقم العمارة، الدور، الشقة"></textarea></label>
+        <p id="checkoutError" class="error hidden"></p>
+        <button type="submit" class="btn primary block">تأكيد الطلب</button>
+      </form>
+      <p class="muted small">لو النت قطع أثناء تأكيد الطلب، الطلب هيتحفظ ويتبعت تلقائياً أول ما الاتصال يرجع — ومش هيتكرر.</p>
+    </div>
+  </div>
+
+  <!-- Tracking modal -->
+  <div id="trackingModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" data-close="trackingModal">×</button>
+      <h3>تتبع الطلب <span id="trackOrderId"></span></h3>
+      <ol id="trackSteps" class="steps"></ol>
+      <p id="trackMeta" class="muted"></p>
+      <p id="trackLive" class="live-dot">تحديث لحظي مفعّل</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

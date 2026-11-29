@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم مطعم لذّة</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">لذّة</span>
+      <div>
+        <h1>لوحة تحكم المطعم</h1>
+        <p>الطلبات والتحليلات — تحديث لحظي</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="adminLive" class="sync-badge online">متصل لحظياً</span>
+      <a class="btn ghost" href="/">عرض المنيو</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" id="stats"></section>
+
+    <h2>الطلبات</h2>
+    <div>
+      <label for="statusFilter">تصفية حسب الحالة</label>
+      <select id="statusFilter">
+        <option value="">الكل</option>
+        <option value="pending">قيد الانتظار</option>
+        <option value="preparing">قيد التحضير</option>
+        <option value="on_the_way">في الطريق</option>
+        <option value="delivered">تم التسليم</option>
+        <option value="cancelled">ملغي</option>
+      </select>
+    </div>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr><th>#</th><th>العميل</th><th>الموبايل</th><th>الإجمالي</th><th>الحالة</th><th>الوقت</th><th>إجراء</th></tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:28px">الأصناف — تفعيل / إيقاف</h2>
+    <div id="itemsList"></div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
